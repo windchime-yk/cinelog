@@ -17,9 +17,11 @@ export default define.page<typeof handler>(function List({ data, req }) {
     <Layout title="鑑賞作品一覧" req={req}>
       <section>
         <Heading level={2}>すべての鑑賞作品</Heading>
-        {movies.length
-          ? <MovieCardList movies={movies} />
-          : <p>データ取得失敗により表示するものがありません</p>}
+        {movies.length ? (
+          <MovieCardList movies={movies} />
+        ) : (
+          <p>データ取得失敗により表示するものがありません</p>
+        )}
       </section>
     </Layout>
   );

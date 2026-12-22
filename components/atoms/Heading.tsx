@@ -6,9 +6,11 @@ interface HeadingProps {
   children: VNode | VNode[] | string;
 }
 
-export const Heading = (
-  { level, children, className }: HeadingProps,
-): VNode => {
+export const Heading = ({
+  level,
+  children,
+  className,
+}: HeadingProps): VNode => {
   switch (level) {
     case 1:
       return <h1 class={`text-2xl font-bold ${className}`}>{children}</h1>;

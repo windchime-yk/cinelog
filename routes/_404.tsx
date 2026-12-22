@@ -9,9 +9,8 @@ export default function NotFound() {
       <section>
         <Heading level={2}>{PAGE_TITLE}</Heading>
         <p>
-          存在しない画面にアクセスしています。<a href="/">
-            TOP画面
-          </a>に移動してください。
+          存在しない画面にアクセスしています。<a href="/">TOP画面</a>
+          に移動してください。
         </p>
       </section>
     </Layout>

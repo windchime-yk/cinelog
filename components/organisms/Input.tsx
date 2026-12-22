@@ -15,22 +15,20 @@ interface InputProps {
   max?: number;
 }
 
-export const Input = (
-  {
-    className = "",
-    rounded,
-    type = "text",
-    // idを省略した場合もlabelと紐付くようnameで代用する
-    id: inputId,
-    label,
-    name,
-    value,
-    placeholder,
-    required,
-    min,
-    max,
-  }: InputProps,
-): VNode => {
+export const Input = ({
+  className = "",
+  rounded,
+  type = "text",
+  // idを省略した場合もlabelと紐付くようnameで代用する
+  id: inputId,
+  label,
+  name,
+  value,
+  placeholder,
+  required,
+  min,
+  max,
+}: InputProps): VNode => {
   const id = inputId ?? name;
   let round: string;
   switch (rounded) {
@@ -80,9 +78,12 @@ export const Input = (
   );
 };
 
-export const SearchField = (
-  { className = "", id, label, value }: Omit<InputProps, "name">,
-): VNode => {
+export const SearchField = ({
+  className = "",
+  id,
+  label,
+  value,
+}: Omit<InputProps, "name">): VNode => {
   return (
     <div class={className}>
       <Input
@@ -100,9 +101,12 @@ export const SearchField = (
   );
 };
 
-export const Checkbox = (
-  { className = "", label, name, required }: InputProps,
-) => {
+export const Checkbox = ({
+  className = "",
+  label,
+  name,
+  required,
+}: InputProps) => {
   return (
     <div class={`flex items-center ${className}`}>
       <input
@@ -126,9 +130,13 @@ interface SelectProps extends InputProps {
   children: VNode[];
 }
 
-export const Select = (
-  { className = "", label, name, required, children }: SelectProps,
-) => {
+export const Select = ({
+  className = "",
+  label,
+  name,
+  required,
+  children,
+}: SelectProps) => {
   return (
     <div class={className}>
       <label
@@ -149,9 +157,13 @@ export const Select = (
   );
 };
 
-export const Textarea = (
-  { className = "", label, name, required, placeholder }: InputProps,
-) => {
+export const Textarea = ({
+  className = "",
+  label,
+  name,
+  required,
+  placeholder,
+}: InputProps) => {
   return (
     <div class={className}>
       <label
@@ -166,8 +178,7 @@ export const Textarea = (
         name={name}
         placeholder={placeholder}
         required={required}
-      >
-      </textarea>
+      ></textarea>
     </div>
   );
 };
