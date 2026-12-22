@@ -1,6 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { describe, expect, it } from "vitest";
 import { validateMasterName, validateMovieForm } from "~/core/validate.ts";
-import type { DashboardErrorCode } from "~/core/message.ts";
 
 /** 検証用のULID。実在する値である必要はないが形式は正しいもの */
 const THEATER_ID = "01KZRWVJ3F0J3Y8ER5YDT45CGY";
@@ -11,9 +10,7 @@ const COMPANION_TYPE_ID = "01KZRX1P8QW4V7T2N5J3H6D9F0";
  * 検証を通る鑑賞作品フォームの入力値を生成する
  * @param overrides 上書きする項目
  */
-const buildBody = (
-  overrides: Record<string, string> = {},
-): URLSearchParams =>
+const buildBody = (overrides: Record<string, string> = {}): URLSearchParams =>
   new URLSearchParams({
     title: "君の名は。",
     theater_id: THEATER_ID,
@@ -28,237 +25,186 @@ const buildBody = (
     ...overrides,
   });
 
-Deno.test("鑑賞作品フォームの検証テスト", async (t) => {
-  await t.step("正常系", async (t) => {
-    await t.step("すべて入力されている", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody()),
-        null,
-      );
+describe("鑑賞作品フォームの検証テスト", () => {
+  describe("正常系", () => {
+    it("すべて入力されている", () => {
+      expect(validateMovieForm(buildBody())).toBe(null);
     });
-    await t.step("任意項目が空文字", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({
-          format_id: "",
-          companion_type_id: "",
-          accompanier: "",
-          rating: "",
-          comment: "",
-        })),
-        null,
-      );
+    it("任意項目が空文字", () => {
+      expect(
+        validateMovieForm(
+          buildBody({
+            format_id: "",
+            companion_type_id: "",
+            accompanier: "",
+            rating: "",
+            comment: "",
+          }),
+        ),
+      ).toBe(null);
     });
-    await t.step("同伴者数が0", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ accompanier: "0" })),
-        null,
-      );
+    it("同伴者数が0", () => {
+      expect(validateMovieForm(buildBody({ accompanier: "0" }))).toBe(null);
     });
-    await t.step("秒まで指定した時間", () => {
-      assertEquals<DashboardErrorCode | null>(
+    it("秒まで指定した時間", () => {
+      expect(
         validateMovieForm(buildBody({ view_start_time: "19:00:30" })),
-        null,
-      );
+      ).toBe(null);
     });
   });
 
-  await t.step("タイトル", async (t) => {
-    await t.step("未入力", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ title: "" })),
-        "invalid-title",
-      );
+  describe("タイトル", () => {
+    it("未入力", () => {
+      expect(validateMovieForm(buildBody({ title: "" }))).toBe("invalid-title");
     });
-    await t.step("246文字は通る", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ title: "あ".repeat(246) })),
+    it("246文字は通る", () => {
+      expect(validateMovieForm(buildBody({ title: "あ".repeat(246) }))).toBe(
         null,
       );
     });
-    await t.step("247文字は弾く", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ title: "あ".repeat(247) })),
+    it("247文字は弾く", () => {
+      expect(validateMovieForm(buildBody({ title: "あ".repeat(247) }))).toBe(
         "invalid-title",
       );
     });
   });
 
-  await t.step("映画館（ULID）", async (t) => {
-    await t.step("未選択", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ theater_id: "" })),
+  describe("映画館（ULID）", () => {
+    it("未選択", () => {
+      expect(validateMovieForm(buildBody({ theater_id: "" }))).toBe(
         "invalid-theater",
       );
     });
-    await t.step("移行前の連番idは弾く", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ theater_id: "1" })),
+    it("移行前の連番idは弾く", () => {
+      expect(validateMovieForm(buildBody({ theater_id: "1" }))).toBe(
         "invalid-theater",
       );
     });
-    await t.step("ULIDではない文字列", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ theater_id: "none" })),
+    it("ULIDではない文字列", () => {
+      expect(validateMovieForm(buildBody({ theater_id: "none" }))).toBe(
         "invalid-theater",
       );
     });
-    await t.step("25文字は弾く", () => {
-      assertEquals<DashboardErrorCode | null>(
+    it("25文字は弾く", () => {
+      expect(
         validateMovieForm(buildBody({ theater_id: THEATER_ID.slice(0, 25) })),
-        "invalid-theater",
-      );
+      ).toBe("invalid-theater");
     });
-    await t.step("27文字は弾く", () => {
-      assertEquals<DashboardErrorCode | null>(
+    it("27文字は弾く", () => {
+      expect(
         validateMovieForm(buildBody({ theater_id: `${THEATER_ID}0` })),
-        "invalid-theater",
-      );
+      ).toBe("invalid-theater");
     });
-    await t.step("Crockford Base32で使わない文字は弾く", async (t) => {
+    describe("Crockford Base32で使わない文字は弾く", () => {
       // I・L・O・Uは可読性のためULIDの文字集合から除かれている
       for (const char of ["I", "L", "O", "U"]) {
-        await t.step(char, () => {
-          assertEquals<DashboardErrorCode | null>(
+        it(char, () => {
+          expect(
             validateMovieForm(
               buildBody({ theater_id: THEATER_ID.slice(0, 25) + char }),
             ),
-            "invalid-theater",
-          );
+          ).toBe("invalid-theater");
         });
       }
     });
-    await t.step("小文字は弾く", () => {
-      assertEquals<DashboardErrorCode | null>(
+    it("小文字は弾く", () => {
+      expect(
         validateMovieForm(buildBody({ theater_id: THEATER_ID.toLowerCase() })),
-        "invalid-theater",
-      );
+      ).toBe("invalid-theater");
     });
   });
 
-  await t.step("日時", async (t) => {
-    await t.step("鑑賞日が未入力", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ view_date: "" })),
+  describe("日時", () => {
+    it("鑑賞日が未入力", () => {
+      expect(validateMovieForm(buildBody({ view_date: "" }))).toBe(
         "invalid-datetime",
       );
     });
-    await t.step("鑑賞日の形式が不正", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ view_date: "2023/09/11" })),
+    it("鑑賞日の形式が不正", () => {
+      expect(validateMovieForm(buildBody({ view_date: "2023/09/11" }))).toBe(
         "invalid-datetime",
       );
     });
-    await t.step("上映開始時間が未入力", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ view_start_time: "" })),
+    it("上映開始時間が未入力", () => {
+      expect(validateMovieForm(buildBody({ view_start_time: "" }))).toBe(
         "invalid-datetime",
       );
     });
-    await t.step("上映終了時間の形式が不正", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ view_end_time: "25:00" })),
+    it("上映終了時間の形式が不正", () => {
+      expect(validateMovieForm(buildBody({ view_end_time: "25:00" }))).toBe(
         "invalid-datetime",
       );
     });
   });
 
-  await t.step("鑑賞形式・同伴者分類（任意のULID）", async (t) => {
-    await t.step("鑑賞形式がULIDではない", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ format_id: "imax" })),
+  describe("鑑賞形式・同伴者分類（任意のULID）", () => {
+    it("鑑賞形式がULIDではない", () => {
+      expect(validateMovieForm(buildBody({ format_id: "imax" }))).toBe(
         "invalid-format",
       );
     });
-    await t.step("鑑賞形式が移行前の連番id", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ format_id: "2" })),
+    it("鑑賞形式が移行前の連番id", () => {
+      expect(validateMovieForm(buildBody({ format_id: "2" }))).toBe(
         "invalid-format",
       );
     });
-    await t.step("同伴者分類がULIDではない", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ companion_type_id: "3" })),
+    it("同伴者分類がULIDではない", () => {
+      expect(validateMovieForm(buildBody({ companion_type_id: "3" }))).toBe(
         "invalid-companion-type",
       );
     });
   });
 
-  await t.step("同伴者数", async (t) => {
-    await t.step("負の数", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ accompanier: "-1" })),
+  describe("同伴者数", () => {
+    it("負の数", () => {
+      expect(validateMovieForm(buildBody({ accompanier: "-1" }))).toBe(
         "invalid-accompanier",
       );
     });
-    await t.step("数値ではない", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ accompanier: "abc" })),
+    it("数値ではない", () => {
+      expect(validateMovieForm(buildBody({ accompanier: "abc" }))).toBe(
         "invalid-accompanier",
       );
     });
-    await t.step("小数", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ accompanier: "1.5" })),
+    it("小数", () => {
+      expect(validateMovieForm(buildBody({ accompanier: "1.5" }))).toBe(
         "invalid-accompanier",
       );
     });
   });
 
-  await t.step("評価", async (t) => {
-    await t.step("下限未満", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ rating: "0" })),
+  describe("評価", () => {
+    it("下限未満", () => {
+      expect(validateMovieForm(buildBody({ rating: "0" }))).toBe(
         "invalid-rating",
       );
     });
-    await t.step("上限超過", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ rating: "6" })),
+    it("上限超過", () => {
+      expect(validateMovieForm(buildBody({ rating: "6" }))).toBe(
         "invalid-rating",
       );
     });
-    await t.step("下限と上限は通る", () => {
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ rating: "1" })),
-        null,
-      );
-      assertEquals<DashboardErrorCode | null>(
-        validateMovieForm(buildBody({ rating: "5" })),
-        null,
-      );
+    it("下限と上限は通る", () => {
+      expect(validateMovieForm(buildBody({ rating: "1" }))).toBe(null);
+      expect(validateMovieForm(buildBody({ rating: "5" }))).toBe(null);
     });
   });
 });
 
-Deno.test("マスタデータ名称の検証テスト", async (t) => {
-  await t.step("正常な名称", () => {
-    assertEquals<DashboardErrorCode | null>(
-      validateMasterName("IMAXレーザー"),
-      null,
-    );
+describe("マスタデータ名称の検証テスト", () => {
+  it("正常な名称", () => {
+    expect(validateMasterName("IMAXレーザー")).toBe(null);
   });
-  await t.step("未入力", () => {
-    assertEquals<DashboardErrorCode | null>(
-      validateMasterName(""),
-      "invalid-name",
-    );
+  it("未入力", () => {
+    expect(validateMasterName("")).toBe("invalid-name");
   });
-  await t.step("null", () => {
-    assertEquals<DashboardErrorCode | null>(
-      validateMasterName(null),
-      "invalid-name",
-    );
+  it("null", () => {
+    expect(validateMasterName(null)).toBe("invalid-name");
   });
-  await t.step("246文字は通る", () => {
-    assertEquals<DashboardErrorCode | null>(
-      validateMasterName("あ".repeat(246)),
-      null,
-    );
+  it("246文字は通る", () => {
+    expect(validateMasterName("あ".repeat(246))).toBe(null);
   });
-  await t.step("247文字は弾く", () => {
-    assertEquals<DashboardErrorCode | null>(
-      validateMasterName("あ".repeat(247)),
-      "invalid-name",
-    );
+  it("247文字は弾く", () => {
+    expect(validateMasterName("あ".repeat(247))).toBe("invalid-name");
   });
 });

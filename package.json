@@ -1,0 +1,29 @@
+{
+  "name": "cinelog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@std/http": "jsr:^1.0.0",
+    "@tidbcloud/serverless": "^0.2.0",
+    "drizzle-orm": "0.45.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

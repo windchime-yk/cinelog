@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "paths": {
+      "~/*": ["./*"]
+    }
+  },
+  // Fresh に依存する routes/ や components/ は、フレームワーク移行（手順4）で対象に加える
+  "include": ["core", "db", "test", "model.ts", "config.ts", "vitest.config.ts"]
+}

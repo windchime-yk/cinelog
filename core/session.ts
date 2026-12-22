@@ -14,7 +14,7 @@ const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
  * すべて無効になる
  */
 const getSigningKey = (): string =>
-  `${Deno.env.get("USERNAME")}:${Deno.env.get("PASSWORD")}`;
+  `${process.env.USERNAME}:${process.env.PASSWORD}`;
 
 /**
  * 署名を生成する
@@ -78,7 +78,7 @@ export const setSessionCookie = (headers: Headers): void => {
     path: "/",
     httpOnly: true,
     // ローカル開発はHTTPで動かすため、本番のみSecureを付ける
-    secure: !Deno.env.get("DEVELOP"),
+    secure: !process.env.DEVELOP,
     sameSite: "Lax",
     maxAge: SESSION_MAX_AGE,
   });
