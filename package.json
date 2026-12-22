@@ -14,7 +14,8 @@
   "dependencies": {
     "@std/http": "jsr:^1.0.0",
     "@tidbcloud/serverless": "^0.2.0",
-    "drizzle-orm": "0.45.2"
+    "drizzle-orm": "0.45.2",
+    "preact": "^10.29.8"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
