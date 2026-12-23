@@ -1,23 +1,49 @@
 import { bindings, defineConfig } from "cf/config";
 
+/** 本番と開発の両方で使う環境変数 */
+const commonEnv = {
+  DB_HOST: bindings.secret(),
+  USERNAME: bindings.secret(),
+  PASSWORD: bindings.secret(),
+  API_KEY: bindings.secret(),
+};
+
 /**
- * 試作用の設定。開発用DBにだけ接続する
+ * 接続先のDBはmodeで決まる。astro devはdevelopment、astro buildとcf deployは
+ * productionになる
  *
- * DEVELOPを常に有効にし、本番用のDB_USERNAMEとDB_PASSWORDは宣言しない。
- * 本番に切り替えるときは、この2点を見直すこと
+ * 使わない側のDBの認証情報は宣言しない。宣言していない値はWorkerに渡らないため、
+ * ローカルの開発サーバーから本番用DBにつながることはない
  */
-export default defineConfig({
-  worker: {
-    name: "cinelog-spike",
-    compatibilityDate: "2026-12-01",
-    env: {
-      DEVELOP: bindings.text("true"),
-      DB_HOST: bindings.secret(),
-      DB_DEV_USERNAME: bindings.secret(),
-      DB_DEV_PASSWORD: bindings.secret(),
-      USERNAME: bindings.secret(),
-      PASSWORD: bindings.secret(),
-      API_KEY: bindings.secret(),
+export default defineConfig(({ mode }) => {
+  if (mode === "development") {
+    return {
+      worker: {
+        // 誤ってデプロイしても本番を上書きしないよう、名前を分ける
+        name: "cinelog-dev",
+        compatibilityDate: "2026-12-01",
+        env: {
+          ...commonEnv,
+          DEVELOP: bindings.text("true"),
+          DB_DEV_USERNAME: bindings.secret(),
+          DB_DEV_PASSWORD: bindings.secret(),
+        },
+      },
+    };
+  }
+
+  return {
+    worker: {
+      name: "cinelog",
+      compatibilityDate: "2026-12-01",
+      // cinelog.whyk.devに切り替えるまでは、workers.devのURLで動作を確認する
+      workersDev: true,
+      previewUrls: false,
+      env: {
+        ...commonEnv,
+        DB_USERNAME: bindings.secret(),
+        DB_PASSWORD: bindings.secret(),
+      },
     },
-  },
+  };
 });

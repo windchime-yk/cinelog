@@ -1,16 +1,16 @@
 /**
- * 試作のデプロイに使う秘密情報を.envから抜き出し、.secrets.jsonに書き出す
+ * 本番の初回デプロイに使う秘密情報を.envから抜き出し、.secrets.jsonに書き出す
  *
- * cf deploy --secrets-file は、ファイル内のキーを宣言の有無にかかわらずすべて
- * アップロードする。.envを直接渡すと本番DBの認証情報も送られるため、必要な分に絞る
+ * Workerがまだ無いときは、cf deploy --secrets-file で秘密情報を一緒に渡す必要がある。
+ * .envを直接渡すと同名の環境変数で値が上書きされるため、JSONに書き出してから渡す
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
 const KEYS = [
   "DB_HOST",
-  "DB_DEV_USERNAME",
-  "DB_DEV_PASSWORD",
+  "DB_USERNAME",
+  "DB_PASSWORD",
   "USERNAME",
   "PASSWORD",
   "API_KEY",
