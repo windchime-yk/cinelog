@@ -2,10 +2,10 @@ import { type VNode } from "preact";
 import { Heading } from "~/components/atoms/Heading.tsx";
 import { IconMovie } from "~/components/atoms/IconMovie.tsx";
 import { SITE_NAME } from "~/config.ts";
-import { isLoggedIn } from "~/core/session.ts";
 
 interface HeaderProps {
-  req?: Request;
+  /** ログイン済みか */
+  logged: boolean;
 }
 interface Links {
   id: string;
@@ -34,9 +34,7 @@ const linklist: Array<Links> = [
   },
 ];
 
-export const Header = ({ req }: HeaderProps): VNode => {
-  const logged = isLoggedIn(req);
-
+export const Header = ({ logged }: HeaderProps): VNode => {
   return (
     <header class="bg-white border-gray-200 dark:bg-gray-900">
       <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">

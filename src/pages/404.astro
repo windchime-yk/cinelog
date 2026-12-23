@@ -1,0 +1,11 @@
+---
+import { NotFound } from "~/components/pages/NotFound.tsx";
+import { isLoggedIn } from "~/core/session.ts";
+import Base from "~/src/layouts/Base.astro";
+
+const PAGE_TITLE = "404 Not Found";
+---
+
+<Base title={PAGE_TITLE}>
+  <NotFound logged={isLoggedIn(Astro.cookies)} title={PAGE_TITLE} />
+</Base>

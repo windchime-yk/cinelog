@@ -1,10 +1,11 @@
 ---
 import { Login } from "~/components/pages/Login.tsx";
+import { isLoggedIn } from "~/core/session.ts";
 import Base from "~/src/layouts/Base.astro";
 
 const PAGE_TITLE = "ログイン";
 ---
 
 <Base title={PAGE_TITLE}>
-  <Login req={Astro.request} title={PAGE_TITLE} />
+  <Login logged={isLoggedIn(Astro.cookies)} title={PAGE_TITLE} />
 </Base>

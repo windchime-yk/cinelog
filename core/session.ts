@@ -1,5 +1,5 @@
-import { getCookies, setCookie } from "@std/http/cookie";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { AstroCookies } from "astro";
 
 /** セッションCookieの名前 */
 const SESSION_COOKIE_NAME = "session";
@@ -69,26 +69,22 @@ export const isValidSessionToken = (
 
 /**
  * セッションCookieを発行する
- * @param headers レスポンスヘッダ
+ * @param cookies AstroのCookie
  */
-export const setSessionCookie = (headers: Headers): void => {
-  setCookie(headers, {
-    name: SESSION_COOKIE_NAME,
-    value: createSessionToken(),
+export const setSessionCookie = (cookies: Pick<AstroCookies, "set">): void => {
+  cookies.set(SESSION_COOKIE_NAME, createSessionToken(), {
     path: "/",
     httpOnly: true,
     // ローカル開発はHTTPで動かすため、本番のみSecureを付ける
     secure: !process.env.DEVELOP,
-    sameSite: "Lax",
+    sameSite: "lax",
     maxAge: SESSION_MAX_AGE,
   });
 };
 
 /**
  * ログイン済みのリクエストか
- * @param req Request
+ * @param cookies AstroのCookie
  */
-export const isLoggedIn = (req?: Request): boolean => {
-  if (!req) return false;
-  return isValidSessionToken(getCookies(req.headers)[SESSION_COOKIE_NAME]);
-};
+export const isLoggedIn = (cookies: Pick<AstroCookies, "get">): boolean =>
+  isValidSessionToken(cookies.get(SESSION_COOKIE_NAME)?.value);

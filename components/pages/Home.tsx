@@ -6,12 +6,12 @@ import { MovieCardList } from "~/components/organisms/MovieCardList.tsx";
 import type { PickMovie } from "~/db/model.ts";
 
 interface HomeProps {
-  req: Request;
+  logged: boolean;
   movies: Array<PickMovie>;
 }
 
-export const Home = ({ req, movies }: HomeProps): VNode => (
-  <Layout req={req}>
+export const Home = ({ logged, movies }: HomeProps): VNode => (
+  <Layout logged={logged}>
     <p>
       このWebサイトは、WhyKが映画館で鑑賞した映画をただ記録していくところです。
       <br />

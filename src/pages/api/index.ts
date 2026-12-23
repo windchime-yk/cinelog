@@ -1,7 +1,7 @@
-import { STATUS_CODE } from "@std/http";
 import type { APIRoute } from "astro";
 import { getApiCode } from "~/core/api.ts";
 import { getApiMovies } from "~/core/db.ts";
+import { STATUS_CODE } from "~/core/http.ts";
 import type { PickApiMovie } from "~/db/model.ts";
 import type { CommonApiResponse } from "~/model.ts";
 
