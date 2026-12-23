@@ -9,7 +9,6 @@
   "ignorePatterns": [
     "coverage/**",
     "drizzle/**",
-    "_fresh/**",
     ".astro/**",
     ".cloudflare/**",
     "dist/**"
