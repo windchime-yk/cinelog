@@ -22,9 +22,9 @@ export const handler = define.handlers({
     }
 
     const url = new URL(ctx.req.url);
-    const errorMessage = getDashboardErrorMessage(url.searchParams.get(
-      "error",
-    ));
+    const errorMessage = getDashboardErrorMessage(
+      url.searchParams.get("error"),
+    );
     const { theaters, formats, companionTypes } = await getMasterData();
 
     return { data: { theaters, formats, companionTypes, errorMessage } };
@@ -42,21 +42,23 @@ const masterOptions = (
   records: Array<MasterRecord>,
   placeholder: string,
 ): VNode[] => [
-  <option key="placeholder" value="">{placeholder}</option>,
+  <option key="placeholder" value="">
+    {placeholder}
+  </option>,
   ...(records.length !== 0
     ? records.map((record) => (
-      <option key={record.id} value={record.id}>{record.name}</option>
-    ))
+        <option key={record.id} value={record.id}>
+          {record.name}
+        </option>
+      ))
     : [
-      <option key="empty" value="" disabled>
-        データベースから値が取得できませんでした
-      </option>,
-    ]),
+        <option key="empty" value="" disabled>
+          データベースから値が取得できませんでした
+        </option>,
+      ]),
 ];
 
-export default define.page<typeof handler>(function Dashboard(
-  { data, req },
-) {
+export default define.page<typeof handler>(function Dashboard({ data, req }) {
   const theaters = data.theaters ?? [];
   const formats = data.formats ?? [];
   const companionTypes = data.companionTypes ?? [];
@@ -97,11 +99,7 @@ export default define.page<typeof handler>(function Dashboard(
           >
             {masterOptions(theaters, "選択してください")}
           </Select>
-          <Select
-            className="mt-6"
-            label="鑑賞形式"
-            name="format_id"
-          >
+          <Select className="mt-6" label="鑑賞形式" name="format_id">
             {masterOptions(formats, "指定なし")}
           </Select>
           <fieldset class="flex flex-col md:flex-row mt-6 gap-6 md:gap-3">
@@ -157,7 +155,9 @@ export default define.page<typeof handler>(function Dashboard(
             name="comment"
             label="コメント"
           />
-          <Button className="mt-6 rounded-lg" type="submit">追加</Button>
+          <Button className="mt-6 rounded-lg" type="submit">
+            追加
+          </Button>
         </form>
       </section>
 
@@ -165,7 +165,9 @@ export default define.page<typeof handler>(function Dashboard(
         <Heading level={2}>鑑賞した映画館の追加</Heading>
         <form action="/theater/add" method="post">
           <Input rounded="both" name="theater" label="館名" required />
-          <Button className="block mt-6 rounded-lg" type="submit">追加</Button>
+          <Button className="block mt-6 rounded-lg" type="submit">
+            追加
+          </Button>
         </form>
       </section>
 
@@ -173,20 +175,19 @@ export default define.page<typeof handler>(function Dashboard(
         <Heading level={2}>鑑賞形式の追加</Heading>
         <form action="/format/add" method="post">
           <Input rounded="both" name="format" label="形式名" required />
-          <Button className="block mt-6 rounded-lg" type="submit">追加</Button>
+          <Button className="block mt-6 rounded-lg" type="submit">
+            追加
+          </Button>
         </form>
       </section>
 
       <section class="mt-12">
         <Heading level={2}>同伴者分類の追加</Heading>
         <form action="/companion-type/add" method="post">
-          <Input
-            rounded="both"
-            name="companion_type"
-            label="分類名"
-            required
-          />
-          <Button className="block mt-6 rounded-lg" type="submit">追加</Button>
+          <Input rounded="both" name="companion_type" label="分類名" required />
+          <Button className="block mt-6 rounded-lg" type="submit">
+            追加
+          </Button>
         </form>
       </section>
     </Layout>

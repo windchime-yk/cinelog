@@ -123,8 +123,8 @@ const queryIndex = Deno.args.indexOf("--query");
 const query = queryIndex !== -1 ? Deno.args[queryIndex + 1] : undefined;
 // --queryの値はフラグの引数なので、ファイルパスの候補から除く
 const queryValueIndex = queryIndex === -1 ? -1 : queryIndex + 1;
-const positional = Deno.args.filter((arg, i) =>
-  !arg.startsWith("--") && i !== queryValueIndex
+const positional = Deno.args.filter(
+  (arg, i) => !arg.startsWith("--") && i !== queryValueIndex,
 );
 
 if (!DATABASE_BRANCH) {
@@ -161,12 +161,14 @@ if (isDryRun) {
   Deno.exit(0);
 }
 
-const username = DATABASE_BRANCH === "main"
-  ? Deno.env.get("DB_USERNAME")
-  : Deno.env.get("DB_DEV_USERNAME");
-const password = DATABASE_BRANCH === "main"
-  ? Deno.env.get("DB_PASSWORD")
-  : Deno.env.get("DB_DEV_PASSWORD");
+const username =
+  DATABASE_BRANCH === "main"
+    ? Deno.env.get("DB_USERNAME")
+    : Deno.env.get("DB_DEV_USERNAME");
+const password =
+  DATABASE_BRANCH === "main"
+    ? Deno.env.get("DB_PASSWORD")
+    : Deno.env.get("DB_DEV_PASSWORD");
 
 if (!username || !password) {
   exit(`${DATABASE_BRANCH} の接続情報が .env に設定されていません`);
@@ -180,9 +182,9 @@ const connection = connect({
 });
 
 // ホストは共通でユーザー名だけでブランチが決まる構成のため、接続先を必ず表示する
-const [identity] = await connection.execute(
+const [identity] = (await connection.execute(
   "SELECT DATABASE() AS db, CURRENT_USER() AS user",
-) as Array<{ db: string; user: string }>;
+)) as Array<{ db: string; user: string }>;
 console.log(`接続先   : ${identity.user} @ ${identity.db}`);
 
 const isReadOnly = statements.every(isReadOnlyStatement);

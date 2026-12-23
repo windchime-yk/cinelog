@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "ignorePatterns": [
+    "README.md",
+    "coverage/**",
+    "drizzle/**",
+    "db/sql/**",
+    "_fresh/**",
+    "pnpm-lock.yaml"
+  ]
+}

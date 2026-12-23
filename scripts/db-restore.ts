@@ -61,7 +61,7 @@ const findLatestDump = async (): Promise<string> => {
   return `${SQL_DIR}/${dirs.at(-1)}`;
 };
 
-const dumpDir = specifiedDir ?? await findLatestDump();
+const dumpDir = specifiedDir ?? (await findLatestDump());
 
 /** テーブルごとのデータファイルを集める */
 const dataFiles = new Map<string, string[]>();
@@ -83,7 +83,7 @@ if (dataFiles.size === 0) {
 }
 
 const unknown = [...dataFiles.keys()].filter(
-  (t) => !INSERT_ORDER.includes(t as typeof INSERT_ORDER[number]),
+  (t) => !INSERT_ORDER.includes(t as (typeof INSERT_ORDER)[number]),
 );
 if (unknown.length) {
   exit(`投入順序が定義されていないテーブルがあります: ${unknown.join(", ")}`);
@@ -144,18 +144,18 @@ const connection = connect({
   database: "cinelog",
 });
 
-const [identity] = await connection.execute(
+const [identity] = (await connection.execute(
   "SELECT DATABASE() AS db, CURRENT_USER() AS user",
-) as Array<{ db: string; user: string }>;
+)) as Array<{ db: string; user: string }>;
 console.log(`接続先   : ${identity.user} @ ${identity.db}`);
 
 /** 各テーブルの現在の件数を取得する */
 const countRows = async () => {
   const counts: Record<string, number> = {};
   for (const table of INSERT_ORDER) {
-    const [row] = await connection.execute(
+    const [row] = (await connection.execute(
       `SELECT COUNT(*) AS c FROM \`${table}\``,
-    ) as Array<{ c: number }>;
+    )) as Array<{ c: number }>;
     counts[table] = Number(row.c);
   }
   return counts;
@@ -213,10 +213,10 @@ for (const [table, count] of Object.entries(after)) {
 }
 
 // 外部キーの整合性を確認する。移行SQLを流す前提条件になる
-const [orphan] = await connection.execute(
+const [orphan] = (await connection.execute(
   "SELECT COUNT(*) AS c FROM tbl_movieinfo m " +
     "LEFT JOIN tbl_theater t ON m.theater_id = t.id WHERE t.id IS NULL",
-) as Array<{ c: number }>;
+)) as Array<{ c: number }>;
 console.log(`\n参照先の無いtheater_id: ${orphan.c}件`);
 
 if (Number(orphan.c) !== 0) {

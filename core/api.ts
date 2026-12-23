@@ -19,7 +19,7 @@ export const getApiCode = (options: ApiCodeOptions): string => {
 export const redirectResponse = (path: `/${string}`): Response =>
   new Response(null, {
     headers: {
-      "Location": path,
+      Location: path,
     },
     status: STATUS_CODE.Found,
   });

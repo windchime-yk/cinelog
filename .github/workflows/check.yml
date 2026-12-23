@@ -9,19 +9,19 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup pnpm and Node.js, install dependencies
+        # pnpm は package.json の packageManager、Node.js は .node-version からバージョンを読む
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          deno-version: v2.x
+          cache: true
+          require-lockfile: true
       - name: Check
-        run: deno task check
+        run: pnpm check
       - name: Test
-        run: deno task test
-      - name: Create code coverage
-        run: deno task coverage:output
+        run: pnpm coverage
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage.lcov
+          files: ./coverage/lcov.info

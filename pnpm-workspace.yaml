@@ -1,0 +1,2 @@
+# 公開から7日経っていないバージョンを入れない（単位は分）。Renovateの minimumReleaseAge に合わせている
+minimumReleaseAge: 10080

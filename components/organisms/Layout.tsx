@@ -16,7 +16,9 @@ export const Layout = ({ req, title, children }: LayoutProps): VNode => (
   <>
     {title && (
       <Head>
-        <title>{title} | {SITE_NAME}</title>
+        <title>
+          {title} | {SITE_NAME}
+        </title>
       </Head>
     )}
     <div

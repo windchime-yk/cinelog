@@ -1,43 +1,39 @@
-import { assertEquals } from "@std/assert";
+import { describe, expect, it } from "vitest";
 import { getDashboardErrorMessage } from "~/core/message.ts";
 
-Deno.test("ダッシュボードのエラーメッセージ取得テスト", async (t) => {
-  await t.step("既知のエラーコード", async (t) => {
-    await t.step("cross-day-mismatch", () => {
-      assertEquals<string | null>(
-        getDashboardErrorMessage("cross-day-mismatch"),
+describe("ダッシュボードのエラーメッセージ取得テスト", () => {
+  describe("既知のエラーコード", () => {
+    it("cross-day-mismatch", () => {
+      expect(getDashboardErrorMessage("cross-day-mismatch")).toBe(
         "「日を跨ぐ」のチェックと上映終了時間が一致していません。入力内容を確認してください",
       );
     });
-    await t.step("invalid-rating", () => {
-      assertEquals<string | null>(
-        getDashboardErrorMessage("invalid-rating"),
+    it("invalid-rating", () => {
+      expect(getDashboardErrorMessage("invalid-rating")).toBe(
         "評価は1〜5の整数で入力してください",
       );
     });
-    await t.step("duplicate-name", () => {
-      assertEquals<string | null>(
-        getDashboardErrorMessage("duplicate-name"),
+    it("duplicate-name", () => {
+      expect(getDashboardErrorMessage("duplicate-name")).toBe(
         "同じ名称がすでに登録されています",
       );
     });
   });
 
-  await t.step("未知のエラーコードはnull", async (t) => {
-    await t.step("登録されていない文字列", () => {
-      assertEquals<string | null>(getDashboardErrorMessage("unknown"), null);
+  describe("未知のエラーコードはnull", () => {
+    it("登録されていない文字列", () => {
+      expect(getDashboardErrorMessage("unknown")).toBe(null);
     });
-    await t.step("任意の文言を渡されても表示しない", () => {
-      assertEquals<string | null>(
-        getDashboardErrorMessage("パスワードを再入力してください"),
+    it("任意の文言を渡されても表示しない", () => {
+      expect(getDashboardErrorMessage("パスワードを再入力してください")).toBe(
         null,
       );
     });
-    await t.step("null", () => {
-      assertEquals<string | null>(getDashboardErrorMessage(null), null);
+    it("null", () => {
+      expect(getDashboardErrorMessage(null)).toBe(null);
     });
-    await t.step("空文字", () => {
-      assertEquals<string | null>(getDashboardErrorMessage(""), null);
+    it("空文字", () => {
+      expect(getDashboardErrorMessage("")).toBe(null);
     });
   });
 });

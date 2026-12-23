@@ -6,9 +6,11 @@ interface ButtonProps {
   children: VNode | VNode[] | string;
 }
 
-export const Button = (
-  { className = "", type, children }: ButtonProps,
-): VNode => {
+export const Button = ({
+  className = "",
+  type,
+  children,
+}: ButtonProps): VNode => {
   return (
     <button
       type={type}
