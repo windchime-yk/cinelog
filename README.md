@@ -35,8 +35,8 @@
 | Workers Buildsの設定 | 値 |
 | --- | --- |
 | Production branch | `main` |
-| Build command | `pnpm exec cf build` |
-| Deploy command | `pnpm exec cf deploy --prebuilt` |
+| Build command | `npx cf build` |
+| Deploy command | `npx cf deploy --prebuilt` |
 | Enable Preview Builds | 無効 |
 
 秘密情報（`DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY`）はWorkerに登録してあり、デプロイしても引き継がれる。値を変えるときは、Cloudflareのダッシュボードで更新する。

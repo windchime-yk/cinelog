@@ -6,7 +6,6 @@
     "coverage/**",
     "drizzle/**",
     "db/sql/**",
-    "_fresh/**",
     "pnpm-lock.yaml"
   ]
 }
