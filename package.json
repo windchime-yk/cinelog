@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro build --mode development && astro preview",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
