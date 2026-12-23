@@ -36,8 +36,9 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: "cinelog",
       compatibilityDate: "2026-12-01",
-      // cinelog.whyk.devに切り替えるまでは、workers.devのURLで動作を確認する
-      workersDev: true,
+      domains: ["cinelog.whyk.dev"],
+      // 公開するURLを独自ドメインだけにする
+      workersDev: false,
       previewUrls: false,
       env: {
         ...commonEnv,
