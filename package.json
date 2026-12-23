@@ -17,11 +17,11 @@
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/preact": "^6.1.7",
-    "@std/http": "jsr:^1.0.0",
     "@tidbcloud/serverless": "^0.3.0",
     "astro": "^7.5.2",
     "drizzle-orm": "0.45.4",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "ulid": "^3.0.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

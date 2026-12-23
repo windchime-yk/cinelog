@@ -1,31 +1,24 @@
-import { define } from "~/utils.ts";
-import { getUrlParams } from "~/core/api.ts";
-import { searchCardData } from "~/core/db.ts";
+import { type VNode } from "preact";
 import { Heading } from "~/components/atoms/Heading.tsx";
+import { SearchField } from "~/components/organisms/Input.tsx";
 import { Layout } from "~/components/organisms/Layout.tsx";
 import { MovieCardList } from "~/components/organisms/MovieCardList.tsx";
-import { SearchField } from "~/components/organisms/Input.tsx";
+import type { PickMovie } from "~/db/model.ts";
 
-export const handler = define.handlers({
-  GET(_ctx) {
-    return { data: { movies: [], search: null } };
-  },
-  async POST(ctx) {
-    const body = await getUrlParams(ctx.req);
-    const search = body.get("search");
+interface SearchProps {
+  logged: boolean;
+  title: string;
+  movies: Array<PickMovie>;
+  /** 検索文字列。検索していない場合はnull */
+  search: string | null;
+}
 
-    const movies = await searchCardData(search);
-
-    return { data: { movies, search } };
-  },
-});
-
-const PAGE_TITLE = "鑑賞作品の検索";
-
-export default define.page<typeof handler>(function Search({ data, req }) {
-  const movies = data.movies ?? [];
-  const search = data.search;
-
+export const Search = ({
+  logged,
+  title,
+  movies,
+  search,
+}: SearchProps): VNode => {
   const showContent = () => {
     if (!search) {
       return (
@@ -43,9 +36,9 @@ export default define.page<typeof handler>(function Search({ data, req }) {
   };
 
   return (
-    <Layout title={PAGE_TITLE} req={req}>
+    <Layout logged={logged}>
       <section>
-        <Heading level={2}>{PAGE_TITLE}</Heading>
+        <Heading level={2}>{title}</Heading>
         <form action="/search" method="post">
           <SearchField value={search ?? ""} />
         </form>
@@ -56,4 +49,4 @@ export default define.page<typeof handler>(function Search({ data, req }) {
       </section>
     </Layout>
   );
-});
+};

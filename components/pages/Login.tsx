@@ -5,12 +5,12 @@ import { Input } from "~/components/organisms/Input.tsx";
 import { Layout } from "~/components/organisms/Layout.tsx";
 
 interface LoginProps {
-  req: Request;
+  logged: boolean;
   title: string;
 }
 
-export const Login = ({ req, title }: LoginProps): VNode => (
-  <Layout req={req}>
+export const Login = ({ logged, title }: LoginProps): VNode => (
+  <Layout logged={logged}>
     <section>
       <Heading level={2}>{title}</Heading>
       <form action="/auth" method="post">

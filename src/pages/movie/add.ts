@@ -20,10 +20,10 @@ const toNullableNumber = (value: string | null): number | null =>
  */
 const toNullableString = (value: string | null): string | null => value || null;
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   const body = await getUrlParams(request);
 
-  if (!isLoggedIn(request)) {
+  if (!isLoggedIn(cookies)) {
     return redirectResponse("/login");
   }
 

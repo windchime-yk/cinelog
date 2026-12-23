@@ -86,48 +86,78 @@ describe("セッショントークンの検証", () => {
 describe("セッションCookieの発行", () => {
   it("Cookie属性が付与される", async () => {
     await withAccount(() => {
-      const headers = new Headers();
-      setSessionCookie(headers);
-      const cookie = headers.get("set-cookie") ?? "";
+      vi.stubEnv("DEVELOP", "");
+      const set = vi.fn();
+      setSessionCookie({ set });
 
-      expect(cookie).toContain("session=");
-      expect(cookie).toContain("HttpOnly");
-      expect(cookie).toContain("Secure");
-      expect(cookie).toContain("SameSite=Lax");
-      expect(cookie).toContain("Path=/");
-      expect(cookie).toContain("Max-Age=2592000");
+      expect(set).toHaveBeenCalledExactlyOnceWith(
+        "session",
+        expect.any(String),
+        {
+          path: "/",
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 2592000,
+        },
+      );
     });
   });
 
-  it("パスワードはCookieに載らない", async () => {
+  it("ローカル開発ではSecureを付けない", async () => {
     await withAccount(() => {
-      const headers = new Headers();
-      setSessionCookie(headers);
-      expect((headers.get("set-cookie") ?? "").includes(PASSWORD)).toBe(false);
+      vi.stubEnv("DEVELOP", "true");
+      const set = vi.fn();
+      setSessionCookie({ set });
+
+      expect(set.mock.lastCall?.[2]).toMatchObject({ secure: false });
+    });
+  });
+
+  it("有効なトークンを載せ、パスワードは載せない", async () => {
+    await withAccount(() => {
+      const set = vi.fn();
+      setSessionCookie({ set });
+      const token = set.mock.lastCall?.[1];
+
+      expect(isValidSessionToken(token)).toBe(true);
+      expect(token).not.toContain(PASSWORD);
     });
   });
 });
 
 describe("リクエストのログイン判定", () => {
+  /** 指定したCookieだけを持つリクエストを再現する */
+  const cookiesOf = (
+    values: Record<string, string>,
+  ): Parameters<typeof isLoggedIn>[0] => ({
+    get: (key) =>
+      key in values
+        ? {
+            value: values[key],
+            json: () => JSON.parse(values[key]),
+            number: () => Number(values[key]),
+            boolean: () => values[key] === "true",
+          }
+        : undefined,
+  });
+
   it("有効なセッションCookieがあればログイン済み", async () => {
     await withAccount(() => {
-      const req = new Request("http://localhost/dashboard", {
-        headers: { cookie: `session=${createSessionToken()}` },
-      });
-      expect(isLoggedIn(req)).toBe(true);
+      expect(isLoggedIn(cookiesOf({ session: createSessionToken() }))).toBe(
+        true,
+      );
     });
   });
 
   it("平文Cookieだけではログイン済みにならない", async () => {
     await withAccount(() => {
-      const req = new Request("http://localhost/dashboard", {
-        headers: { cookie: `username=${USERNAME}; password=${PASSWORD}` },
-      });
-      expect(isLoggedIn(req)).toBe(false);
+      const cookies = cookiesOf({ username: USERNAME, password: PASSWORD });
+      expect(isLoggedIn(cookies)).toBe(false);
     });
   });
 
-  it("Requestがなければ未ログイン", () => {
-    expect(isLoggedIn()).toBe(false);
+  it("Cookieがなければ未ログイン", () => {
+    expect(isLoggedIn(cookiesOf({}))).toBe(false);
   });
 });

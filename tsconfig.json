@@ -17,7 +17,7 @@
       "~/*": ["./*"]
     }
   },
-  // routes/ と scripts/ は Fresh と Deno に依存するため、移行が済むまで対象に含めない
+  // scripts/ は Deno に依存するため、移行が済むまで対象に含めない
   "include": [
     ".astro/types.d.ts",
     "src",

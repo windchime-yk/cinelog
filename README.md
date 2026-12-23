@@ -10,12 +10,14 @@
 ## 開発コマンド
 | コマンド | 内容 |
 | --- | --- |
-| `pnpm check` | format（Oxfmt）・lint（Oxlint）・型チェック（tsc）をまとめて実行 |
+| `pnpm dev` | 開発サーバーを起動（接続先は開発用DB） |
+| `pnpm build` | Cloudflare Workers向けにビルド |
+| `pnpm check` | format（Oxfmt）・lint（Oxlint）・型チェック（astro check）をまとめて実行 |
 | `pnpm fmt` | Oxfmtで整形 |
 | `pnpm test` | Vitestでテストを実行 |
 | `pnpm coverage` | カバレッジ付きでテストを実行 |
 
-> Node.js基盤への移行中のため、アプリ本体の起動とDB操作スクリプト（`scripts/`）は移行が終わるまで動かない（#101）
+> Node.js基盤への移行中のため、DB操作スクリプト（`scripts/`）は移行が終わるまで動かない（#101）
 
 ## ダッシュボードの認証
 ログイン情報（`USERNAME` / `PASSWORD`）との照合はログイン時だけ行い、以降はセッションCookieで判定する。

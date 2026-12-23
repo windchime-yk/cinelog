@@ -5,7 +5,7 @@ import { getDashboardErrorMessage } from "~/core/message.ts";
 import { isLoggedIn } from "~/core/session.ts";
 import Base from "~/src/layouts/Base.astro";
 
-if (!isLoggedIn(Astro.request)) return Astro.redirect("/login");
+if (!isLoggedIn(Astro.cookies)) return Astro.redirect("/login");
 
 const errorMessage = getDashboardErrorMessage(
   Astro.url.searchParams.get("error"),
@@ -15,7 +15,7 @@ const { theaters, formats, companionTypes } = await getMasterData();
 
 <Base title="ダッシュボード">
   <Dashboard
-    req={Astro.request}
+    logged
     theaters={theaters}
     formats={formats}
     companionTypes={companionTypes}

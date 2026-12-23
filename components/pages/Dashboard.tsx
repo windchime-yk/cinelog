@@ -11,7 +11,7 @@ import { Layout } from "~/components/organisms/Layout.tsx";
 import type { MasterRecord } from "~/db/model.ts";
 
 interface DashboardProps {
-  req: Request;
+  logged: boolean;
   theaters: Array<MasterRecord>;
   formats: Array<MasterRecord>;
   companionTypes: Array<MasterRecord>;
@@ -44,13 +44,13 @@ const masterOptions = (
 ];
 
 export const Dashboard = ({
-  req,
+  logged,
   theaters,
   formats,
   companionTypes,
   errorMessage,
 }: DashboardProps): VNode => (
-  <Layout req={req}>
+  <Layout logged={logged}>
     {errorMessage && (
       <p
         role="alert"

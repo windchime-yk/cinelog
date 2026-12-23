@@ -1,4 +1,4 @@
-import { STATUS_CODE } from "@std/http";
+import { STATUS_CODE } from "~/core/http.ts";
 import type { ApiCodeOptions } from "~/model.ts";
 
 /**
