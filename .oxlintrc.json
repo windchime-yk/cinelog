@@ -6,5 +6,12 @@
   "options": {
     "typeAware": true
   },
-  "ignorePatterns": ["coverage/**", "drizzle/**", "_fresh/**"]
+  "ignorePatterns": [
+    "coverage/**",
+    "drizzle/**",
+    "_fresh/**",
+    ".astro/**",
+    ".cloudflare/**",
+    "dist/**"
+  ]
 }

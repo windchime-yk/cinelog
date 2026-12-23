@@ -17,6 +17,18 @@
       "~/*": ["./*"]
     }
   },
-  // Fresh に依存する routes/ や components/ は、フレームワーク移行（手順4）で対象に加える
-  "include": ["core", "db", "test", "model.ts", "config.ts", "vitest.config.ts"]
+  // routes/ と scripts/ は Fresh と Deno に依存するため、移行が済むまで対象に含めない
+  "include": [
+    ".astro/types.d.ts",
+    "src",
+    "components",
+    "core",
+    "db",
+    "test",
+    "model.ts",
+    "config.ts",
+    "astro.config.ts",
+    "cloudflare.config.ts",
+    "vitest.config.ts"
+  ]
 }

@@ -1,0 +1,10 @@
+---
+import { Login } from "~/components/pages/Login.tsx";
+import Base from "~/src/layouts/Base.astro";
+
+const PAGE_TITLE = "ログイン";
+---
+
+<Base title={PAGE_TITLE}>
+  <Login req={Astro.request} title={PAGE_TITLE} />
+</Base>

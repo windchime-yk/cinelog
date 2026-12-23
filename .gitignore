@@ -17,3 +17,10 @@ _fresh/
 
 # npm dependencies
 node_modules/
+
+# Astro / Cloudflare
+.astro/
+.cloudflare/
+dist/
+.dev.vars*
+.secrets*
