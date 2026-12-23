@@ -1,5 +1,5 @@
-import { getCookies, setCookie } from "@std/http/cookie";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { AstroCookies } from "astro";
 
 /** セッションCookieの名前 */
 const SESSION_COOKIE_NAME = "session";
@@ -14,7 +14,7 @@ const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
  * すべて無効になる
  */
 const getSigningKey = (): string =>
-  `${Deno.env.get("USERNAME")}:${Deno.env.get("PASSWORD")}`;
+  `${process.env.USERNAME}:${process.env.PASSWORD}`;
 
 /**
  * 署名を生成する
@@ -69,26 +69,22 @@ export const isValidSessionToken = (
 
 /**
  * セッションCookieを発行する
- * @param headers レスポンスヘッダ
+ * @param cookies AstroのCookie
  */
-export const setSessionCookie = (headers: Headers): void => {
-  setCookie(headers, {
-    name: SESSION_COOKIE_NAME,
-    value: createSessionToken(),
+export const setSessionCookie = (cookies: Pick<AstroCookies, "set">): void => {
+  cookies.set(SESSION_COOKIE_NAME, createSessionToken(), {
     path: "/",
     httpOnly: true,
     // ローカル開発はHTTPで動かすため、本番のみSecureを付ける
-    secure: !Deno.env.get("DEVELOP"),
-    sameSite: "Lax",
+    secure: !process.env.DEVELOP,
+    sameSite: "lax",
     maxAge: SESSION_MAX_AGE,
   });
 };
 
 /**
  * ログイン済みのリクエストか
- * @param req Request
+ * @param cookies AstroのCookie
  */
-export const isLoggedIn = (req?: Request): boolean => {
-  if (!req) return false;
-  return isValidSessionToken(getCookies(req.headers)[SESSION_COOKIE_NAME]);
-};
+export const isLoggedIn = (cookies: Pick<AstroCookies, "get">): boolean =>
+  isValidSessionToken(cookies.get(SESSION_COOKIE_NAME)?.value);

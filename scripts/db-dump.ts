@@ -1,4 +1,7 @@
-const DATABASE_BRANCH = Deno.env.get("DATABASE_BRANCH") as
+import { spawnSync } from "node:child_process";
+import { fail } from "./lib/cli.ts";
+
+const DATABASE_BRANCH = process.env.DATABASE_BRANCH as
   | "main"
   | "develop"
   | undefined;
@@ -12,26 +15,41 @@ const datetimeFormatter = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
 });
 const currentDatetime = datetimeFormatter.format(new Date()).replace(/\D/g, "");
-const username = DATABASE_BRANCH === "main"
-  ? Deno.env.get("DB_USERNAME")
-  : Deno.env.get("DB_DEV_USERNAME");
-const password = DATABASE_BRANCH === "main"
-  ? Deno.env.get("DB_PASSWORD")
-  : Deno.env.get("DB_DEV_PASSWORD");
+const username =
+  DATABASE_BRANCH === "main"
+    ? process.env.DB_USERNAME
+    : process.env.DB_DEV_USERNAME;
+const password =
+  DATABASE_BRANCH === "main"
+    ? process.env.DB_PASSWORD
+    : process.env.DB_DEV_PASSWORD;
 
 // tiup dumpling -u <ユーザー名> -P 4000 -h <TiDB Serverlessのエンドポイント> --filetype sql -t 8 -o /tmp/test -r 200000 -F 4MiB -p <パスワード>
 // https://dev.classmethod.jp/articles/export-tidb-data-with-dumpling/
-const command = new Deno.Command("tiup", {
-  args: `dumpling -u ${username} -P 4000 -h ${
-    Deno.env.get("DB_HOST")
-  } -B cinelog --filetype sql -t 8 -o db/sql/dump_${DATABASE_BRANCH}_${currentDatetime} -p ${password}`
-    .split(" "),
-});
-const { success, stdout, stderr } = await command.output();
-const decoder = new TextDecoder();
+const { error, status } = spawnSync(
+  "tiup",
+  [
+    "dumpling",
+    "-u",
+    `${username}`,
+    "-P",
+    "4000",
+    "-h",
+    `${process.env.DB_HOST}`,
+    "-B",
+    "cinelog",
+    "--filetype",
+    "sql",
+    "-t",
+    "8",
+    "-o",
+    `db/sql/dump_${DATABASE_BRANCH}_${currentDatetime}`,
+    "-p",
+    `${password}`,
+  ],
+  { stdio: "inherit" },
+);
 
-if (success) {
-  console.log(decoder.decode(stdout));
-} else {
-  console.error(decoder.decode(stderr));
-}
+// errorには引数のパスワードも含まれるため、messageだけを出す
+if (error) fail(`tiupを起動できませんでした: ${error.message}`);
+if (status !== 0) fail("dumpに失敗しました");

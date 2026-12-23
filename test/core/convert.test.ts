@@ -1,132 +1,125 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { describe, expect, it } from "vitest";
 import { Convert } from "~/core/convert.ts";
 
-Deno.test("文字列変換Class宣言テスト", async (t) => {
+describe("文字列変換Class宣言テスト", () => {
   const convert = new Convert();
 
-  await t.step("フォームから渡される特定の文字列をbooleanに変換", async (t) => {
-    await t.step("onをbooleanに変換", () => {
-      assertEquals<boolean>(convert.isFormToDatabase("on"), true);
+  describe("フォームから渡される特定の文字列をbooleanに変換", () => {
+    it("onをbooleanに変換", () => {
+      expect(convert.isFormToDatabase("on")).toBe(true);
     });
-    await t.step("offをbooleanに変換", () => {
-      assertEquals<boolean>(convert.isFormToDatabase("off"), false);
+    it("offをbooleanに変換", () => {
+      expect(convert.isFormToDatabase("off")).toBe(false);
     });
-    await t.step("nullをbooleanに変換", () => {
-      assertEquals<boolean>(convert.isFormToDatabase("null"), false);
+    it("nullをbooleanに変換", () => {
+      expect(convert.isFormToDatabase("null")).toBe(false);
     });
   });
 
-  await t.step("日時をそれぞれ入力して結合", async (t) => {
-    await t.step("午前はゼロ埋めされる", () => {
-      assertEquals<string>(
-        convert.formatDatetime("2023-09-11", "03:00"),
+  describe("日時をそれぞれ入力して結合", () => {
+    it("午前はゼロ埋めされる", () => {
+      expect(convert.formatDatetime("2023-09-11", "03:00")).toBe(
         "2023-09-11 03:00:00",
       );
     });
-    await t.step("午後", () => {
-      assertEquals<string>(
-        convert.formatDatetime("2023-09-11", "15:00"),
+    it("午後", () => {
+      expect(convert.formatDatetime("2023-09-11", "15:00")).toBe(
         "2023-09-11 15:00:00",
       );
     });
-    await t.step("秒まで指定した場合はそのまま保持", () => {
-      assertEquals<string>(
-        convert.formatDatetime("2023-09-11", "15:00:30"),
+    it("秒まで指定した場合はそのまま保持", () => {
+      expect(convert.formatDatetime("2023-09-11", "15:00:30")).toBe(
         "2023-09-11 15:00:30",
       );
     });
-    await t.step("日付なし", () => {
-      assertThrows(() => convert.formatDatetime("", "15:00"), RangeError);
+    it("日付なし", () => {
+      expect(() => convert.formatDatetime("", "15:00")).toThrow(RangeError);
     });
-    await t.step("日付null", () => {
-      assertThrows(() => convert.formatDatetime(null, "15:00"), RangeError);
+    it("日付null", () => {
+      expect(() => convert.formatDatetime(null, "15:00")).toThrow(RangeError);
     });
-    await t.step("スラッシュ区切りの日付", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023/09/11", "15:00"),
+    it("スラッシュ区切りの日付", () => {
+      expect(() => convert.formatDatetime("2023/09/11", "15:00")).toThrow(
         RangeError,
       );
     });
-    await t.step("存在しない日付", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023-02-30", "15:00"),
+    it("存在しない日付", () => {
+      expect(() => convert.formatDatetime("2023-02-30", "15:00")).toThrow(
         RangeError,
       );
     });
-    await t.step("存在しない月", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023-13-01", "15:00"),
+    it("存在しない月", () => {
+      expect(() => convert.formatDatetime("2023-13-01", "15:00")).toThrow(
         RangeError,
       );
     });
-    await t.step("時間なし", () => {
-      assertThrows(() => convert.formatDatetime("2023-09-11", ""), RangeError);
-    });
-    await t.step("時間null", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023-09-11", null),
+    it("時間なし", () => {
+      expect(() => convert.formatDatetime("2023-09-11", "")).toThrow(
         RangeError,
       );
     });
-    await t.step("存在しない時刻", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023-09-11", "25:00"),
+    it("時間null", () => {
+      expect(() => convert.formatDatetime("2023-09-11", null)).toThrow(
         RangeError,
       );
     });
-    await t.step("ゼロ埋めされていない時刻", () => {
-      assertThrows(
-        () => convert.formatDatetime("2023-09-11", "3:00"),
+    it("存在しない時刻", () => {
+      expect(() => convert.formatDatetime("2023-09-11", "25:00")).toThrow(
+        RangeError,
+      );
+    });
+    it("ゼロ埋めされていない時刻", () => {
+      expect(() => convert.formatDatetime("2023-09-11", "3:00")).toThrow(
         RangeError,
       );
     });
   });
 
-  await t.step("日付に日数を加算", async (t) => {
-    await t.step("翌日", () => {
-      assertEquals<string>(convert.addDays("2023-09-11", 1), "2023-09-12");
+  describe("日付に日数を加算", () => {
+    it("翌日", () => {
+      expect(convert.addDays("2023-09-11", 1)).toBe("2023-09-12");
     });
-    await t.step("月を跨ぐ", () => {
-      assertEquals<string>(convert.addDays("2023-09-30", 1), "2023-10-01");
+    it("月を跨ぐ", () => {
+      expect(convert.addDays("2023-09-30", 1)).toBe("2023-10-01");
     });
-    await t.step("年を跨ぐ", () => {
-      assertEquals<string>(convert.addDays("2023-12-31", 1), "2024-01-01");
+    it("年を跨ぐ", () => {
+      expect(convert.addDays("2023-12-31", 1)).toBe("2024-01-01");
     });
-    await t.step("閏年の2月", () => {
-      assertEquals<string>(convert.addDays("2024-02-28", 1), "2024-02-29");
+    it("閏年の2月", () => {
+      expect(convert.addDays("2024-02-28", 1)).toBe("2024-02-29");
     });
-    await t.step("閏年ではない年の2月", () => {
-      assertEquals<string>(convert.addDays("2023-02-28", 1), "2023-03-01");
+    it("閏年ではない年の2月", () => {
+      expect(convert.addDays("2023-02-28", 1)).toBe("2023-03-01");
     });
-    await t.step("加算しない", () => {
-      assertEquals<string>(convert.addDays("2023-09-11", 0), "2023-09-11");
+    it("加算しない", () => {
+      expect(convert.addDays("2023-09-11", 0)).toBe("2023-09-11");
     });
-    await t.step("不正な日付", () => {
-      assertThrows(() => convert.addDays("2023/09/11", 1), RangeError);
+    it("不正な日付", () => {
+      expect(() => convert.addDays("2023/09/11", 1)).toThrow(RangeError);
     });
   });
 
-  await t.step("日を跨いだ鑑賞かどうかを判定", async (t) => {
-    await t.step("同日の鑑賞", () => {
-      assertEquals<boolean>(convert.isCrossDay("19:00", "21:30"), false);
+  describe("日を跨いだ鑑賞かどうかを判定", () => {
+    it("同日の鑑賞", () => {
+      expect(convert.isCrossDay("19:00", "21:30")).toBe(false);
     });
-    await t.step("日を跨ぐ鑑賞", () => {
-      assertEquals<boolean>(convert.isCrossDay("23:30", "01:45"), true);
+    it("日を跨ぐ鑑賞", () => {
+      expect(convert.isCrossDay("23:30", "01:45")).toBe(true);
     });
-    await t.step("開始と終了が同時刻なら日を跨がない", () => {
-      assertEquals<boolean>(convert.isCrossDay("21:00", "21:00"), false);
+    it("開始と終了が同時刻なら日を跨がない", () => {
+      expect(convert.isCrossDay("21:00", "21:00")).toBe(false);
     });
-    await t.step("秒の有無が異なる同時刻", () => {
-      assertEquals<boolean>(convert.isCrossDay("21:00", "21:00:00"), false);
+    it("秒の有無が異なる同時刻", () => {
+      expect(convert.isCrossDay("21:00", "21:00:00")).toBe(false);
     });
-    await t.step("時刻不明レコードの00:00→00:00", () => {
-      assertEquals<boolean>(convert.isCrossDay("00:00", "00:00"), false);
+    it("時刻不明レコードの00:00→00:00", () => {
+      expect(convert.isCrossDay("00:00", "00:00")).toBe(false);
     });
-    await t.step("0時開始で日を跨がない", () => {
-      assertEquals<boolean>(convert.isCrossDay("00:00", "23:59"), false);
+    it("0時開始で日を跨がない", () => {
+      expect(convert.isCrossDay("00:00", "23:59")).toBe(false);
     });
-    await t.step("不正な時間", () => {
-      assertThrows(() => convert.isCrossDay("19:00", "25:00"), RangeError);
+    it("不正な時間", () => {
+      expect(() => convert.isCrossDay("19:00", "25:00")).toThrow(RangeError);
     });
   });
 });

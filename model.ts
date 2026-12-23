@@ -1,4 +1,4 @@
-import { type StatusCode } from "@std/http";
+import type { StatusCode } from "~/core/http.ts";
 
 /**
  * APIコードオプション

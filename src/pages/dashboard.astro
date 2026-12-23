@@ -1,0 +1,24 @@
+---
+import { Dashboard } from "~/components/pages/Dashboard.tsx";
+import { getMasterData } from "~/core/db.ts";
+import { getDashboardErrorMessage } from "~/core/message.ts";
+import { isLoggedIn } from "~/core/session.ts";
+import Base from "~/src/layouts/Base.astro";
+
+if (!isLoggedIn(Astro.cookies)) return Astro.redirect("/login");
+
+const errorMessage = getDashboardErrorMessage(
+  Astro.url.searchParams.get("error"),
+);
+const { theaters, formats, companionTypes } = await getMasterData();
+---
+
+<Base title="ダッシュボード">
+  <Dashboard
+    logged
+    theaters={theaters}
+    formats={formats}
+    companionTypes={companionTypes}
+    errorMessage={errorMessage}
+  />
+</Base>

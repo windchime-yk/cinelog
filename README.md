@@ -4,8 +4,42 @@
 取得データは、自分のGoogleカレンダーに記載されていた2016年9月〜現在まで。
 
 ## 必要なもの
-- Denoの最新版
+- [proto](https://moonrepo.dev/proto)（Node.jsは`.node-version`、pnpmは`package.json`の`packageManager`からバージョンを解決する）
 - TiDB Cloudのアカウント情報
+
+## 開発コマンド
+| コマンド | 内容 |
+| --- | --- |
+| `pnpm dev` | 開発サーバーを起動（接続先は開発用DB） |
+| `pnpm build` | Cloudflare Workers向けに本番用の設定でビルド |
+| `pnpm preview` | 開発用の設定でビルドし、ローカルのWorkers環境で動かす（接続先は開発用DB） |
+| `pnpm check` | format（Oxfmt）・lint（Oxlint）・型チェック（astro check）をまとめて実行 |
+| `pnpm fmt` | Oxfmtで整形 |
+| `pnpm test` | Vitestでテストを実行 |
+| `pnpm coverage` | カバレッジ付きでテストを実行 |
+
+## DB操作コマンド
+接続情報は`.env`から読む。`main`は本番用DB、`dev`は開発用DBを指す。
+
+| コマンド | 内容 |
+| --- | --- |
+| `pnpm drizzle` | `db/schema.ts`の変更からマイグレーション用のSQLを`drizzle/`に生成 |
+| `pnpm db:dev <SQLファイル>` / `pnpm db:main <SQLファイル>` | SQLファイルを適用（`--dry-run`で内容の確認だけ行う） |
+| `pnpm db:dev --query "<SQL>"` / `pnpm db:main --query "<SQL>"` | 単発クエリを実行 |
+| `pnpm dump:dev` / `pnpm dump:main` | DBの内容を`db/sql/`に書き出す（[TiUP](https://docs.pingcap.com/tidb/stable/tiup-overview/)が必要） |
+| `pnpm db:restore` | 本番用DBのdumpで開発用DBを置き換える（`--dry-run`で内容の確認だけ行う） |
+
+## デプロイ
+`main`にpushすると、Cloudflare Workers Buildsがビルドしてデプロイする。設定は`cloudflare.config.ts`にある。
+
+| Workers Buildsの設定 | 値 |
+| --- | --- |
+| Production branch | `main` |
+| Build command | `npx cf build` |
+| Deploy command | `npx cf deploy --prebuilt` |
+| Enable Preview Builds | 無効 |
+
+秘密情報（`DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY`）はWorkerに登録してあり、デプロイしても引き継がれる。値を変えるときは、Cloudflareのダッシュボードで更新する。
 
 ## ダッシュボードの認証
 ログイン情報（`USERNAME` / `PASSWORD`）との照合はログイン時だけ行い、以降はセッションCookieで判定する。

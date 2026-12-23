@@ -1,0 +1,12 @@
+---
+import { List } from "~/components/pages/List.tsx";
+import { getCardData } from "~/core/db.ts";
+import { isLoggedIn } from "~/core/session.ts";
+import Base from "~/src/layouts/Base.astro";
+
+const movies = await getCardData();
+---
+
+<Base title="鑑賞作品一覧">
+  <List logged={isLoggedIn(Astro.cookies)} movies={movies} />
+</Base>

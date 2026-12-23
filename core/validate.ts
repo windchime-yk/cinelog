@@ -63,9 +63,7 @@ export const validateMovieForm = (
   if (!isOptionalUlid(body.get("companion_type_id"))) {
     return "invalid-companion-type";
   }
-  if (
-    !isOptionalInteger(body.get("accompanier"), 0, Number.MAX_SAFE_INTEGER)
-  ) {
+  if (!isOptionalInteger(body.get("accompanier"), 0, Number.MAX_SAFE_INTEGER)) {
     return "invalid-accompanier";
   }
   if (!isOptionalInteger(body.get("rating"), MIN_RATING, MAX_RATING)) {

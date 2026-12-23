@@ -1,4 +1,4 @@
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { describe, expect, it, vi } from "vitest";
 import {
   createSessionToken,
   isLoggedIn,
@@ -11,137 +11,153 @@ const PASSWORD = "testtest";
 
 /** 環境変数を設定した状態でテスト本体を動かす */
 const withAccount = async (fn: () => void | Promise<void>): Promise<void> => {
-  Deno.env.set("USERNAME", USERNAME);
-  Deno.env.set("PASSWORD", PASSWORD);
+  vi.stubEnv("USERNAME", USERNAME);
+  vi.stubEnv("PASSWORD", PASSWORD);
 
   try {
     await fn();
   } finally {
-    Deno.env.delete("USERNAME");
-    Deno.env.delete("PASSWORD");
+    vi.unstubAllEnvs();
   }
 };
 
-Deno.test(
-  { name: "セッショントークンの検証", permissions: { env: true } },
-  async (t) => {
-    await t.step("発行直後のトークンは有効", async () => {
-      await withAccount(() => {
-        assertEquals<boolean>(isValidSessionToken(createSessionToken()), true);
-      });
+describe("セッショントークンの検証", () => {
+  it("発行直後のトークンは有効", async () => {
+    await withAccount(() => {
+      expect(isValidSessionToken(createSessionToken())).toBe(true);
     });
+  });
 
-    await t.step("有効期限を過ぎたトークンは無効", async () => {
-      await withAccount(() => {
-        const token = createSessionToken();
-        // 有効期間（30日）より先の時刻で検証する
-        const future = Date.now() + 1000 * 60 * 60 * 24 * 31;
-        assertEquals<boolean>(isValidSessionToken(token, future), false);
-      });
+  it("有効期限を過ぎたトークンは無効", async () => {
+    await withAccount(() => {
+      const token = createSessionToken();
+      // 有効期間（30日）より先の時刻で検証する
+      const future = Date.now() + 1000 * 60 * 60 * 24 * 31;
+      expect(isValidSessionToken(token, future)).toBe(false);
     });
+  });
 
-    await t.step("署名を改竄したトークンは無効", async () => {
-      await withAccount(() => {
-        const [expiresAt] = createSessionToken().split(".");
-        const forged =
-          `${expiresAt}.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
-        assertEquals<boolean>(isValidSessionToken(forged), false);
-      });
+  it("署名を改竄したトークンは無効", async () => {
+    await withAccount(() => {
+      const [expiresAt] = createSessionToken().split(".");
+      const forged = `${expiresAt}.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
+      expect(isValidSessionToken(forged)).toBe(false);
     });
+  });
 
-    await t.step("署名の長さが異なるトークンは無効", async () => {
-      await withAccount(() => {
-        const [expiresAt] = createSessionToken().split(".");
-        assertEquals<boolean>(isValidSessionToken(`${expiresAt}.abc`), false);
-      });
+  it("署名の長さが異なるトークンは無効", async () => {
+    await withAccount(() => {
+      const [expiresAt] = createSessionToken().split(".");
+      expect(isValidSessionToken(`${expiresAt}.abc`)).toBe(false);
     });
+  });
 
-    await t.step("有効期限だけ引き伸ばしたトークンは無効", async () => {
-      await withAccount(() => {
-        const [expiresAt, signature] = createSessionToken().split(".");
-        const extended = `${Number(expiresAt) + 60 * 60}.${signature}`;
-        assertEquals<boolean>(isValidSessionToken(extended), false);
-      });
+  it("有効期限だけ引き伸ばしたトークンは無効", async () => {
+    await withAccount(() => {
+      const [expiresAt, signature] = createSessionToken().split(".");
+      const extended = `${Number(expiresAt) + 60 * 60}.${signature}`;
+      expect(isValidSessionToken(extended)).toBe(false);
     });
+  });
 
-    await t.step("パスワードを変更すると発行済みトークンは無効", async () => {
-      await withAccount(() => {
-        const token = createSessionToken();
-        Deno.env.set("PASSWORD", "newpassword");
-        assertEquals<boolean>(isValidSessionToken(token), false);
-      });
+  it("パスワードを変更すると発行済みトークンは無効", async () => {
+    await withAccount(() => {
+      const token = createSessionToken();
+      vi.stubEnv("PASSWORD", "newpassword");
+      expect(isValidSessionToken(token)).toBe(false);
     });
+  });
 
-    await t.step("Cookieがない場合は無効", async () => {
-      await withAccount(() => {
-        assertEquals<boolean>(isValidSessionToken(undefined), false);
-      });
+  it("Cookieがない場合は無効", async () => {
+    await withAccount(() => {
+      expect(isValidSessionToken(undefined)).toBe(false);
     });
+  });
 
-    await t.step("形式が不正な文字列は無効", async () => {
-      await withAccount(() => {
-        for (const token of ["", ".", "abc", "abc.def", "1.2.3"]) {
-          assertEquals<boolean>(isValidSessionToken(token), false);
-        }
-      });
+  it("形式が不正な文字列は無効", async () => {
+    await withAccount(() => {
+      for (const token of ["", ".", "abc", "abc.def", "1.2.3"]) {
+        expect(isValidSessionToken(token)).toBe(false);
+      }
     });
-  },
-);
+  });
+});
 
-Deno.test(
-  { name: "セッションCookieの発行", permissions: { env: true } },
-  async (t) => {
-    await t.step("Cookie属性が付与される", async () => {
-      await withAccount(() => {
-        const headers = new Headers();
-        setSessionCookie(headers);
-        const cookie = headers.get("set-cookie") ?? "";
+describe("セッションCookieの発行", () => {
+  it("Cookie属性が付与される", async () => {
+    await withAccount(() => {
+      vi.stubEnv("DEVELOP", "");
+      const set = vi.fn();
+      setSessionCookie({ set });
 
-        assertStringIncludes(cookie, "session=");
-        assertStringIncludes(cookie, "HttpOnly");
-        assertStringIncludes(cookie, "Secure");
-        assertStringIncludes(cookie, "SameSite=Lax");
-        assertStringIncludes(cookie, "Path=/");
-        assertStringIncludes(cookie, "Max-Age=2592000");
-      });
+      expect(set).toHaveBeenCalledExactlyOnceWith(
+        "session",
+        expect.any(String),
+        {
+          path: "/",
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 2592000,
+        },
+      );
     });
+  });
 
-    await t.step("パスワードはCookieに載らない", async () => {
-      await withAccount(() => {
-        const headers = new Headers();
-        setSessionCookie(headers);
-        assertEquals<boolean>(
-          (headers.get("set-cookie") ?? "").includes(PASSWORD),
-          false,
-        );
-      });
-    });
-  },
-);
+  it("ローカル開発ではSecureを付けない", async () => {
+    await withAccount(() => {
+      vi.stubEnv("DEVELOP", "true");
+      const set = vi.fn();
+      setSessionCookie({ set });
 
-Deno.test(
-  { name: "リクエストのログイン判定", permissions: { env: true } },
-  async (t) => {
-    await t.step("有効なセッションCookieがあればログイン済み", async () => {
-      await withAccount(() => {
-        const req = new Request("http://localhost/dashboard", {
-          headers: { cookie: `session=${createSessionToken()}` },
-        });
-        assertEquals<boolean>(isLoggedIn(req), true);
-      });
+      expect(set.mock.lastCall?.[2]).toMatchObject({ secure: false });
     });
+  });
 
-    await t.step("平文Cookieだけではログイン済みにならない", async () => {
-      await withAccount(() => {
-        const req = new Request("http://localhost/dashboard", {
-          headers: { cookie: `username=${USERNAME}; password=${PASSWORD}` },
-        });
-        assertEquals<boolean>(isLoggedIn(req), false);
-      });
-    });
+  it("有効なトークンを載せ、パスワードは載せない", async () => {
+    await withAccount(() => {
+      const set = vi.fn();
+      setSessionCookie({ set });
+      const token = set.mock.lastCall?.[1];
 
-    await t.step("Requestがなければ未ログイン", () => {
-      assertEquals<boolean>(isLoggedIn(), false);
+      expect(isValidSessionToken(token)).toBe(true);
+      expect(token).not.toContain(PASSWORD);
     });
-  },
-);
+  });
+});
+
+describe("リクエストのログイン判定", () => {
+  /** 指定したCookieだけを持つリクエストを再現する */
+  const cookiesOf = (
+    values: Record<string, string>,
+  ): Parameters<typeof isLoggedIn>[0] => ({
+    get: (key) =>
+      key in values
+        ? {
+            value: values[key],
+            json: () => JSON.parse(values[key]),
+            number: () => Number(values[key]),
+            boolean: () => values[key] === "true",
+          }
+        : undefined,
+  });
+
+  it("有効なセッションCookieがあればログイン済み", async () => {
+    await withAccount(() => {
+      expect(isLoggedIn(cookiesOf({ session: createSessionToken() }))).toBe(
+        true,
+      );
+    });
+  });
+
+  it("平文Cookieだけではログイン済みにならない", async () => {
+    await withAccount(() => {
+      const cookies = cookiesOf({ username: USERNAME, password: PASSWORD });
+      expect(isLoggedIn(cookies)).toBe(false);
+    });
+  });
+
+  it("Cookieがなければ未ログイン", () => {
+    expect(isLoggedIn(cookiesOf({}))).toBe(false);
+  });
+});

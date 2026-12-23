@@ -1,0 +1,24 @@
+---
+import { Search } from "~/components/pages/Search.tsx";
+import { getUrlParams } from "~/core/api.ts";
+import { searchCardData } from "~/core/db.ts";
+import { isLoggedIn } from "~/core/session.ts";
+import Base from "~/src/layouts/Base.astro";
+
+const PAGE_TITLE = "鑑賞作品の検索";
+
+const search =
+  Astro.request.method === "POST"
+    ? (await getUrlParams(Astro.request)).get("search")
+    : null;
+const movies = search ? await searchCardData(search) : [];
+---
+
+<Base title={PAGE_TITLE}>
+  <Search
+    logged={isLoggedIn(Astro.cookies)}
+    title={PAGE_TITLE}
+    movies={movies}
+    search={search}
+  />
+</Base>

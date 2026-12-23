@@ -12,8 +12,12 @@ coverage/
 .env.production.local
 .env.local
 
-# Fresh build directory
-_fresh/
-
 # npm dependencies
 node_modules/
+
+# Astro / Cloudflare
+.astro/
+.cloudflare/
+dist/
+.dev.vars*
+.secrets*

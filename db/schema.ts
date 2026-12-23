@@ -27,19 +27,23 @@ export const movieTable = mysqlTable("tbl_movieinfo", {
     .notNull()
     .references(() => theaterTable.id),
   /** 鑑賞形式テーブルID */
-  format_id: varchar("format_id", { length: ULID_LENGTH })
-    .references(() => formatTable.id),
+  format_id: varchar("format_id", { length: ULID_LENGTH }).references(
+    () => formatTable.id,
+  ),
   /** 上映開始日時 */
-  view_start_datetime: datetime("view_start_datetime", { mode: "string" })
-    .notNull(),
+  view_start_datetime: datetime("view_start_datetime", {
+    mode: "string",
+  }).notNull(),
   /** 上映終了日時 */
-  view_end_datetime: datetime("view_end_datetime", { mode: "string" })
-    .notNull(),
+  view_end_datetime: datetime("view_end_datetime", {
+    mode: "string",
+  }).notNull(),
   /** 同伴者数 */
   accompanier: int("accompanier"),
   /** 同伴者分類テーブルID */
-  companion_type_id: varchar("companion_type_id", { length: ULID_LENGTH })
-    .references(() => companionTypeTable.id),
+  companion_type_id: varchar("companion_type_id", {
+    length: ULID_LENGTH,
+  }).references(() => companionTypeTable.id),
   /** 5段階評価 */
   rating: int("rating"),
   /** コメント */

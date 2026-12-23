@@ -9,15 +9,15 @@ import {
 } from "~/db/schema.ts";
 import type { MasterRecord, PickApiMovie, PickMovie } from "~/db/model.ts";
 
-const username = Deno.env.get("DEVELOP")
-  ? Deno.env.get("DB_DEV_USERNAME")
-  : Deno.env.get("DB_USERNAME");
-const password = Deno.env.get("DEVELOP")
-  ? Deno.env.get("DB_DEV_PASSWORD")
-  : Deno.env.get("DB_PASSWORD");
+const username = process.env.DEVELOP
+  ? process.env.DB_DEV_USERNAME
+  : process.env.DB_USERNAME;
+const password = process.env.DEVELOP
+  ? process.env.DB_DEV_PASSWORD
+  : process.env.DB_PASSWORD;
 
 const connection = connect({
-  host: Deno.env.get("DB_HOST"),
+  host: process.env.DB_HOST,
   username,
   password,
   database: "cinelog",
@@ -32,18 +32,15 @@ export const db = drizzle(connection);
  * where / orderBy / limit を足す
  */
 const selectCardData = () =>
-  db.select({
-    title: movieTable.title,
-    view_date: sql<
-      string
-    >`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,
-    diff: sql<
-      number
-    >`TIMESTAMPDIFF(MINUTE, ${movieTable.view_start_datetime}, ${movieTable.view_end_datetime})`,
-    is_subtitled: movieTable.is_subtitled,
-    is_domestic: movieTable.is_domestic,
-    format: formatTable.name,
-  })
+  db
+    .select({
+      title: movieTable.title,
+      view_date: sql<string>`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,
+      diff: sql<number>`TIMESTAMPDIFF(MINUTE, ${movieTable.view_start_datetime}, ${movieTable.view_end_datetime})`,
+      is_subtitled: movieTable.is_subtitled,
+      is_domestic: movieTable.is_domestic,
+      format: formatTable.name,
+    })
     .from(movieTable)
     .leftJoin(formatTable, eq(movieTable.format_id, formatTable.id));
 
@@ -92,16 +89,18 @@ export const getMasterData = async (): Promise<{
 }> => {
   try {
     const [theaters, formats, companionTypes] = await Promise.all([
-      db.select({ id: theaterTable.id, name: theaterTable.name }).from(
-        theaterTable,
-      ),
-      db.select({ id: formatTable.id, name: formatTable.name }).from(
-        formatTable,
-      ),
-      db.select({
-        id: companionTypeTable.id,
-        name: companionTypeTable.name,
-      }).from(companionTypeTable),
+      db
+        .select({ id: theaterTable.id, name: theaterTable.name })
+        .from(theaterTable),
+      db
+        .select({ id: formatTable.id, name: formatTable.name })
+        .from(formatTable),
+      db
+        .select({
+          id: companionTypeTable.id,
+          name: companionTypeTable.name,
+        })
+        .from(companionTypeTable),
     ]);
 
     return { theaters, formats, companionTypes };
@@ -119,20 +118,21 @@ export const getApiMovies = (
   distinct: boolean,
 ): Promise<Array<PickApiMovie>> => {
   if (distinct) {
-    return db.select({
-      title: movieTable.title,
-      view_date: sql<
-        string
-      >`DATE_FORMAT(DATE(MAX(${movieTable.view_start_datetime})), '%Y/%m/%d')`,
-    }).from(movieTable).groupBy(movieTable.title).orderBy(
-      desc(max(movieTable.view_start_datetime)),
-    );
+    return db
+      .select({
+        title: movieTable.title,
+        view_date: sql<string>`DATE_FORMAT(DATE(MAX(${movieTable.view_start_datetime})), '%Y/%m/%d')`,
+      })
+      .from(movieTable)
+      .groupBy(movieTable.title)
+      .orderBy(desc(max(movieTable.view_start_datetime)));
   }
 
-  return db.select({
-    title: movieTable.title,
-    view_date: sql<
-      string
-    >`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,
-  }).from(movieTable).orderBy(desc(movieTable.view_start_datetime));
+  return db
+    .select({
+      title: movieTable.title,
+      view_date: sql<string>`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,
+    })
+    .from(movieTable)
+    .orderBy(desc(movieTable.view_start_datetime));
 };

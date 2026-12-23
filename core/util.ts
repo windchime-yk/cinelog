@@ -10,8 +10,7 @@ export const isInvalidAccount = (
   username: string | null,
   password: string | null,
 ): boolean =>
-  username !== Deno.env.get("USERNAME") ||
-  password !== Deno.env.get("PASSWORD");
+  username !== process.env.USERNAME || password !== process.env.PASSWORD;
 
 /**
  * 経過時間か"不明"を表示する

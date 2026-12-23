@@ -1,0 +1,47 @@
+{
+  "name": "cinelog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build --mode development && astro preview",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "drizzle": "drizzle-kit generate --dialect=mysql --schema=./db/schema.ts --out=./drizzle",
+    "dump:main": "DATABASE_BRANCH=main node --env-file=.env scripts/db-dump.ts",
+    "dump:dev": "DATABASE_BRANCH=develop node --env-file=.env scripts/db-dump.ts",
+    "db:main": "DATABASE_BRANCH=main node --env-file=.env scripts/db-migrate.ts",
+    "db:dev": "DATABASE_BRANCH=develop node --env-file=.env scripts/db-migrate.ts",
+    "db:restore": "node --env-file=.env scripts/db-restore.ts"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/preact": "^6.1.7",
+    "@tidbcloud/serverless": "^0.3.0",
+    "astro": "^7.5.2",
+    "drizzle-orm": "0.45.4",
+    "preact": "^11.3.0",
+    "ulid": "^3.0.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "cf": "^1.1.0",
+    "drizzle-kit": "^0.31.11",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
