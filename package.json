@@ -12,7 +12,13 @@
     "lint": "oxlint",
     "typecheck": "astro check",
     "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "drizzle": "drizzle-kit generate --dialect=mysql --schema=./db/schema.ts --out=./drizzle",
+    "dump:main": "DATABASE_BRANCH=main node --env-file=.env scripts/db-dump.ts",
+    "dump:dev": "DATABASE_BRANCH=develop node --env-file=.env scripts/db-dump.ts",
+    "db:main": "DATABASE_BRANCH=main node --env-file=.env scripts/db-migrate.ts",
+    "db:dev": "DATABASE_BRANCH=develop node --env-file=.env scripts/db-migrate.ts",
+    "db:restore": "node --env-file=.env scripts/db-restore.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -29,6 +35,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "cf": "^1.1.0",
+    "drizzle-kit": "^0.31.11",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",

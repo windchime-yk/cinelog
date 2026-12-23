@@ -17,13 +17,13 @@
       "~/*": ["./*"]
     }
   },
-  // scripts/ は Deno に依存するため、移行が済むまで対象に含めない
   "include": [
     ".astro/types.d.ts",
     "src",
     "components",
     "core",
     "db",
+    "scripts",
     "test",
     "model.ts",
     "config.ts",
