@@ -1,2 +1,7 @@
 # 公開から7日経っていないバージョンを入れない（単位は分）。Renovateの minimumReleaseAge に合わせている
 minimumReleaseAge: 10080
+
+# 本体のバイナリはoptionalDependenciesで入るため、インストール時のスクリプトは実行しない
+allowBuilds:
+  esbuild: false
+  workerd: false

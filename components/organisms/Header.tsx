@@ -1,7 +1,7 @@
 import { type VNode } from "preact";
 import { Heading } from "~/components/atoms/Heading.tsx";
+import { IconMovie } from "~/components/atoms/IconMovie.tsx";
 import { SITE_NAME } from "~/config.ts";
-import IconMovie from "icons/movie.tsx";
 import { isLoggedIn } from "~/core/session.ts";
 
 interface HeaderProps {

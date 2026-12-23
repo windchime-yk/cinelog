@@ -1,0 +1,11 @@
+---
+import { Home } from "~/components/pages/Home.tsx";
+import { getCardData } from "~/core/db.ts";
+import Base from "~/src/layouts/Base.astro";
+
+const movies = await getCardData(10);
+---
+
+<Base>
+  <Home req={Astro.request} movies={movies} />
+</Base>

@@ -64,7 +64,8 @@ export const Input = ({
         </label>
       )}
       <input
-        type={type}
+        // Preact 11の型はtypeごとに分かれていて、ユニオンのままだと渡せない
+        type={type as "text"}
         id={id}
         name={name}
         value={value}
