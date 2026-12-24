@@ -16,14 +16,22 @@ const password = process.env.DEVELOP
   ? process.env.DB_DEV_PASSWORD
   : process.env.DB_PASSWORD;
 
-const connection = connect({
-  host: process.env.DB_HOST,
-  username,
-  password,
-  database: "cinelog",
-});
-
-export const db = drizzle(connection);
+/**
+ * DBクライアントを新しい接続で作る。
+ *
+ * 1つの接続ではクエリを重ねて実行できない。Workersでは同じインスタンスが
+ * 複数のリクエストを並行して処理することがあるため、モジュールで共有せず、
+ * クエリごとに呼び出す。HTTPドライバなので、TCPの接続は張り続けない
+ */
+export const createDb = () =>
+  drizzle(
+    connect({
+      host: process.env.DB_HOST,
+      username,
+      password,
+      database: "cinelog",
+    }),
+  );
 
 /**
  * Cardコンポーネントの表示に必要な列を選択するクエリを組み立てる。
@@ -32,7 +40,7 @@ export const db = drizzle(connection);
  * where / orderBy / limit を足す
  */
 const selectCardData = () =>
-  db
+  createDb()
     .select({
       title: movieTable.title,
       view_date: sql<string>`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,
@@ -89,13 +97,13 @@ export const getMasterData = async (): Promise<{
 }> => {
   try {
     const [theaters, formats, companionTypes] = await Promise.all([
-      db
+      createDb()
         .select({ id: theaterTable.id, name: theaterTable.name })
         .from(theaterTable),
-      db
+      createDb()
         .select({ id: formatTable.id, name: formatTable.name })
         .from(formatTable),
-      db
+      createDb()
         .select({
           id: companionTypeTable.id,
           name: companionTypeTable.name,
@@ -118,7 +126,7 @@ export const getApiMovies = (
   distinct: boolean,
 ): Promise<Array<PickApiMovie>> => {
   if (distinct) {
-    return db
+    return createDb()
       .select({
         title: movieTable.title,
         view_date: sql<string>`DATE_FORMAT(DATE(MAX(${movieTable.view_start_datetime})), '%Y/%m/%d')`,
@@ -128,7 +136,7 @@ export const getApiMovies = (
       .orderBy(desc(max(movieTable.view_start_datetime)));
   }
 
-  return db
+  return createDb()
     .select({
       title: movieTable.title,
       view_date: sql<string>`DATE_FORMAT(DATE(${movieTable.view_start_datetime}), '%Y/%m/%d')`,

@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { ulid } from "ulid";
 import { getUrlParams, redirectResponse } from "~/core/api.ts";
-import { db } from "~/core/db.ts";
+import { createDb } from "~/core/db.ts";
 import { isLoggedIn } from "~/core/session.ts";
 import { validateMasterName } from "~/core/validate.ts";
 import { formatTable } from "~/db/schema.ts";
@@ -21,7 +21,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const newFormat: NewFormat = { id: ulid(), name: name! };
 
   try {
-    await db.insert(formatTable).values(newFormat);
+    await createDb().insert(formatTable).values(newFormat);
   } catch (error) {
     console.error(error);
     // nameはUNIQUE制約のため、重複登録でもここに到達する
