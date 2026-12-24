@@ -30,16 +30,25 @@
 | `pnpm db:restore` | 本番用DBのdumpで開発用DBを置き換える（`--dry-run`で内容の確認だけ行う） |
 
 ## デプロイ
-`main`にpushすると、Cloudflare Workers Buildsがビルドしてデプロイする。設定は`cloudflare.config.ts`にある。
+`main`にpushすると、Cloudflare Workers Buildsがビルドしてデプロイする。ほかのブランチにpushすると、プレビューURL（`workers.dev`）にデプロイする。プレビューの接続先は開発用DB。設定は`cloudflare.config.ts`にある。
 
 | Workers Buildsの設定 | 値 |
 | --- | --- |
 | Production branch | `main` |
-| Build command | `npx cf build` |
-| Deploy command | `npx cf deploy --prebuilt` |
-| Enable Preview Builds | 無効 |
+| Build command（本番） | `npx cf build` |
+| Deploy command（本番） | `npx cf deploy --prebuilt` |
+| Enable Preview Builds | 有効 |
+| Build command（プレビュー） | 空（Preview commandがビルドも行う） |
+| Preview command | `npx cf previews deploy` |
 
-秘密情報（`DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY`）はWorkerに登録してあり、デプロイしても引き継がれる。値を変えるときは、Cloudflareのダッシュボードで更新する。
+秘密情報はWorkerに登録してあり、デプロイしても引き継がれる。値を変えるときは、Cloudflareのダッシュボード（Settings → Variables and secrets）で更新する。本番とプレビューは別々に登録する。
+
+| 登録先 | 秘密情報 |
+| --- | --- |
+| Production | `DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY` |
+| Previews Base | `DB_HOST` / `DB_DEV_USERNAME` / `DB_DEV_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY` |
+
+Previews Baseの値は、プレビューが作られるときにコピーされる。後から変えても、作成済みのプレビューには反映されない。
 
 ## ダッシュボードの認証
 ログイン情報（`USERNAME` / `PASSWORD`）との照合はログイン時だけ行い、以降はセッションCookieで判定する。
