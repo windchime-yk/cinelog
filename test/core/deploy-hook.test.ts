@@ -56,6 +56,11 @@ describe("デプロイフックの呼び出し", () => {
       "TypeError",
     ],
     [
+      "Error以外の例外",
+      async () => Promise.reject(`failed: ${FIRST}`),
+      "unknown",
+    ],
+    [
       "エラーのステータス",
       async () => new Response(null, { status: 500 }),
       "500",
