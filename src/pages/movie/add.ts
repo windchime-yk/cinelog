@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getUrlParams, redirectResponse } from "~/core/api.ts";
-import { db } from "~/core/db.ts";
+import { createDb } from "~/core/db.ts";
 import { Convert } from "~/core/convert.ts";
 import { triggerDeployHooks } from "~/core/deploy-hook.ts";
 import { isLoggedIn } from "~/core/session.ts";
@@ -62,7 +62,7 @@ export const POST: APIRoute = async ({ request, cookies, locals }) => {
   };
 
   try {
-    await db.insert(movieTable).values(newMovie);
+    await createDb().insert(movieTable).values(newMovie);
   } catch (error) {
     console.error(error);
     return redirectResponse("/dashboard?error=insert-failed");
