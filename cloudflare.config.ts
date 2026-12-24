@@ -61,6 +61,8 @@ export default defineConfig(({ mode, isPreview }) => {
         ...commonEnv,
         DB_USERNAME: bindings.secret(),
         DB_PASSWORD: bindings.secret(),
+        // 開発用DBへの登録で外部サイトを再ビルドしないよう、本番でだけ宣言する
+        DEPLOY_HOOK_URLS: bindings.secret(),
       },
     },
   };
