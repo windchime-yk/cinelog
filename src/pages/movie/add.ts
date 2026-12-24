@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { getUrlParams, redirectResponse } from "~/core/api.ts";
 import { db } from "~/core/db.ts";
 import { Convert } from "~/core/convert.ts";
+import { triggerDeployHooks } from "~/core/deploy-hook.ts";
 import { isLoggedIn } from "~/core/session.ts";
 import { validateMovieForm } from "~/core/validate.ts";
 import { movieTable } from "~/db/schema.ts";
@@ -20,7 +21,7 @@ const toNullableNumber = (value: string | null): number | null =>
  */
 const toNullableString = (value: string | null): string | null => value || null;
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({ request, cookies, locals }) => {
   const body = await getUrlParams(request);
 
   if (!isLoggedIn(cookies)) {
@@ -66,6 +67,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     console.error(error);
     return redirectResponse("/dashboard?error=insert-failed");
   }
+
+  // 画面の遷移を待たせないよう、レスポンスを返した後に実行する
+  locals.cfContext.waitUntil(triggerDeployHooks(process.env.DEPLOY_HOOK_URLS));
 
   return redirectResponse("/");
 };

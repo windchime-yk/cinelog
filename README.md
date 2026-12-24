@@ -45,10 +45,18 @@
 
 | 登録先 | 秘密情報 |
 | --- | --- |
-| Production | `DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY` |
+| Production | `DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY` / `DEPLOY_HOOK_URLS` |
 | Previews Base | `DB_HOST` / `DB_DEV_USERNAME` / `DB_DEV_PASSWORD` / `USERNAME` / `PASSWORD` / `API_KEY` |
 
 Previews Baseの値は、プレビューが作られるときにコピーされる。後から変えても、作成済みのプレビューには反映されない。
+
+### 外部サイトの再ビルド
+映画を登録すると、`DEPLOY_HOOK_URLS`に並べたURLすべてに`POST`する。`GET /api`をビルド時に取得する外部サイトを、再ビルドさせるために使う。
+
+- URLは改行かカンマで区切る
+- 呼ぶのは本番だけ。プレビューとローカルでは呼ばない
+- 呼び出しに失敗しても、映画の登録は成功として扱う
+- 登録した値は後から見られないため、送信先を増やすときは全件を入れ直す
 
 ## ダッシュボードの認証
 ログイン情報（`USERNAME` / `PASSWORD`）との照合はログイン時だけ行い、以降はセッションCookieで判定する。
